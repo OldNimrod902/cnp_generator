@@ -3,7 +3,8 @@
 using namespace std;
 
 bool closeProgram = false;
-ofstream save("export.txt");
+ofstream txtExport("export.txt");
+ofstream csvExport("export.csv");
 
 char counties[53][30] = {
     "0",
@@ -227,15 +228,37 @@ void generateRandomCNP() {
     srand(time(0));
     char answer;
     bool export_cnp=false;
-
+    bool export_CSV=false;
+    bool export_TXT=false;
     cout << "How many CNPs do you want to generate? ";
     int amount;
     cin >> amount;
 
     cout << "Would you like to export the generated CNPs? [Y/N]" << endl;
     cin >> answer;
-    if(answer == 'Y' || answer == 'y') export_cnp=true;
-    if(export_cnp) save << "Exported " << amount << " CNPs: " << endl;
+    if(answer == 'Y' || answer == 'y') {
+        int option;
+        export_cnp = true;
+        cout << "Select a file format below: " << endl;
+        cout << "[1] txt" << endl;
+        cout << "[2] csv" << endl;
+        cout << "Enter your selection: ";
+        cin >> option;
+        if(option==1) {
+            export_TXT = true;
+        }
+        else if(option==2) {
+            export_CSV = true;
+        }
+        else {
+            cout << "Invalid option. No export will be done." << endl;
+        }
+    }
+    if(export_cnp) txtExport << "Exported " << amount << " CNPs: " << endl;
+
+    if(export_CSV) {
+        csvExport << "CNP,Gender,BirthYear,BirthMonth,BirthDay,County,RandomDigits,CheckDigit" << endl;
+    }
 
     long long cnp;
     
@@ -247,10 +270,9 @@ void generateRandomCNP() {
         if(S==5 || S==6) YY = rand() % 26;
         else YY = rand() % 100;
         int MM = rand() % 12 + 1;
-        if(MM==1 || MM==3 || MM==5 || MM==7 || MM==8 || MM==10 || MM==12) DD = rand() % 30 + 1;
-        else if(MM==2) DD = rand() % 29 + 1;
-        else if (YY%4 != 0) DD = rand() % 27 + 1;
-        else DD = rand() % 18 + 1;
+        if(MM==1 || MM==3 || MM==5 || MM==7 || MM==8 || MM==10 || MM==12) DD = rand() % 31 + 1;
+        else if(MM==2) DD = rand() % 28 + 1;
+        else DD = rand() % 30 + 1;
         int JJ = rand() % 46 + 1;
         int NNN = rand() % 1000;
         cnp = S;
@@ -264,9 +286,25 @@ void generateRandomCNP() {
         cnp += JJ;
         cnp *=1000;
         cnp += NNN;
-        cnp = cnp*10 + returnCheckDigit(cnp);
+        int checkdigit=returnCheckDigit(cnp);
+        cnp = cnp*10 + checkdigit;
         cout << cnp << endl;
-        if(export_cnp) save << cnp << endl;
+        if(export_cnp) txtExport << cnp << endl;
+        if(export_CSV) {
+            csvExport << cnp << ",";
+            if(S%2==0) csvExport << "F,";
+            else csvExport << "M,";
+            if(S<=2) csvExport << "19";
+            else if(S<=4) csvExport << "18";
+            else csvExport << "20";
+            if(YY<10) csvExport << "0";
+            csvExport << YY << ",";
+            csvExport << MM << ",";
+            csvExport << DD << ",";
+            csvExport << counties[JJ] << ",";
+            csvExport << NNN << ",";
+            csvExport << checkdigit << endl;
+        }
     }
 
 }
